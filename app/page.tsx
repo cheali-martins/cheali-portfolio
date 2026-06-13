@@ -1,11 +1,10 @@
-"use client";
+"use client"
 
-import { useState, useEffect } from "react";
-import { useTheme } from "next-themes";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useState, useEffect } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Menu,
   X,
@@ -20,30 +19,21 @@ import {
   Calendar,
   Send,
   ChevronDown,
-  Sun,
-  Moon,
-} from "lucide-react";
-import { useActionState } from "react";
-import { submitContactForm, type ContactFormState } from "./actions";
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import Contact from "@/components/Contact";
-import About from "@/components/About";
+} from "lucide-react"
 
 export default function Portfolio() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
-  const [isVisible, setIsVisible] = useState<Record<string, boolean>>({});
-  const { theme, setTheme } = useTheme();
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState("home")
+  const [isVisible, setIsVisible] = useState({})
 
   // Smooth scroll function
   const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
+    const element = document.getElementById(sectionId)
     if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
+      element.scrollIntoView({ behavior: "smooth" })
     }
-    setIsMenuOpen(false);
-  };
+    setIsMenuOpen(false)
+  }
 
   // Intersection Observer for animations and active nav
   useEffect(() => {
@@ -51,19 +41,19 @@ export default function Portfolio() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            setIsVisible((prev) => ({ ...prev, [entry.target.id]: true }));
-            setActiveSection(entry.target.id);
+            setIsVisible((prev) => ({ ...prev, [entry.target.id]: true }))
+            setActiveSection(entry.target.id)
           }
-        });
+        })
       },
-      { threshold: 0.3 }
-    );
+      { threshold: 0.3 },
+    )
 
-    const sections = document.querySelectorAll("section[id]");
-    sections.forEach((section) => observer.observe(section));
+    const sections = document.querySelectorAll("section[id]")
+    sections.forEach((section) => observer.observe(section))
 
-    return () => observer.disconnect();
-  }, []);
+    return () => observer.disconnect()
+  }, [])
 
   const skills = [
     { name: "HTML", icon: Code, category: "Frontend" },
@@ -74,78 +64,177 @@ export default function Portfolio() {
     { name: "Tailwind CSS", icon: Palette, category: "Frontend" },
     { name: "Git", icon: GitBranch, category: "Tools" },
     { name: "Excel", icon: FileSpreadsheet, category: "Tools" },
-  ];
+  ]
 
   const projects = [
     {
       title: "E-Commerce Platform",
-      description:
-        "A modern e-commerce platform built with Next.js and Stripe integration.",
-      image: "/images/ecommerce-project.png",
+      description: "A modern e-commerce platform built with Next.js and Stripe integration.",
+      image: "/placeholder.svg?height=200&width=300",
       link: "#",
     },
     {
       title: "Task Management App",
-      description:
-        "A collaborative task management application with real-time updates.",
-      image: "/images/task-management-project.png",
+      description: "A collaborative task management application with real-time updates.",
+      image: "/placeholder.svg?height=200&width=300",
       link: "#",
     },
     {
       title: "Portfolio Website",
-      description:
-        "A responsive portfolio website showcasing modern web development.",
-      image: "/images/portfolio-project.png",
+      description: "A responsive portfolio website showcasing modern web development.",
+      image: "/placeholder.svg?height=200&width=300",
       link: "#",
     },
-  ];
+  ]
 
   const timeline = [
-    {
-      year: "2024",
-      title: "Senior Frontend Developer",
-      company: "Tech Innovations Inc.",
-    },
-    {
-      year: "2023",
-      title: "Frontend Developer",
-      company: "Digital Solutions Ltd.",
-    },
+    { year: "2024", title: "Senior Frontend Developer", company: "Tech Innovations Inc." },
+    { year: "2023", title: "Frontend Developer", company: "Digital Solutions Ltd." },
     { year: "2022", title: "Junior Developer", company: "StartUp Hub" },
-    {
-      year: "2021",
-      title: "Web Development Bootcamp",
-      company: "Code Academy",
-    },
-  ];
+    { year: "2021", title: "Web Development Bootcamp", company: "Code Academy" },
+  ]
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white overflow-x-hidden">
       {/* Floating Navigation */}
-      <Navbar activeSection={activeSection} scrollToSection={scrollToSection} />
+      <nav className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-black/20 backdrop-blur-md border border-white/10 rounded-full px-6 py-3">
+        <div className="hidden md:flex items-center space-x-8">
+          {["home", "about", "skills", "projects", "contact"].map((section) => (
+            <button
+              key={section}
+              onClick={() => scrollToSection(section)}
+              className={`capitalize transition-all duration-300 hover:text-blue-400 ${
+                activeSection === section ? "text-blue-400" : "text-white/70"
+              }`}
+            >
+              {section}
+            </button>
+          ))}
+        </div>
+
+        {/* Mobile menu button */}
+        <div className="md:hidden flex items-center justify-between w-full">
+          <span className="text-sm font-medium">Menu</span>
+          <button
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="text-white/70 hover:text-white transition-colors"
+          >
+            {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+
+        {/* Mobile menu */}
+        {isMenuOpen && (
+          <div className="absolute top-full left-0 right-0 mt-2 bg-black/40 backdrop-blur-md border border-white/10 rounded-2xl p-4 md:hidden">
+            {["home", "about", "skills", "projects", "contact"].map((section) => (
+              <button
+                key={section}
+                onClick={() => scrollToSection(section)}
+                className="block w-full text-left py-2 capitalize text-white/70 hover:text-blue-400 transition-colors"
+              >
+                {section}
+              </button>
+            ))}
+          </div>
+        )}
+      </nav>
 
       {/* Hero Section */}
-      <Hero scrollToSection={scrollToSection} isVisible={isVisible} />
+      <section id="home" className="min-h-screen flex items-center justify-center px-4 relative">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 blur-3xl"></div>
+        <div
+          className={`text-center z-10 transition-all duration-1000 ${isVisible.home ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+        >
+          <div className="w-32 h-32 mx-auto mb-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 p-1">
+            <div className="w-full h-full rounded-full bg-slate-800 flex items-center justify-center">
+              <img
+                src="/placeholder.svg?height=120&width=120"
+                alt="Ohaeri Ekene Janua-Ceali"
+                className="w-28 h-28 rounded-full object-cover"
+              />
+            </div>
+          </div>
+          <h1 className="text-5xl md:text-7xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            Ohaeri Ekene Janua-Ceali
+          </h1>
+          <h2 className="text-2xl md:text-3xl text-white/80 mb-6">Front-End Developer</h2>
+          <p className="text-lg md:text-xl text-white/60 max-w-2xl mx-auto mb-8">
+            Crafting beautiful, responsive, and user-friendly web experiences with modern technologies
+          </p>
+          <div className="flex justify-center space-x-4 mb-12">
+            <Button variant="outline" size="icon" className="bg-white/10 border-white/20 hover:bg-white/20">
+              <Github className="h-5 w-5" />
+            </Button>
+            <Button variant="outline" size="icon" className="bg-white/10 border-white/20 hover:bg-white/20">
+              <Linkedin className="h-5 w-5" />
+            </Button>
+            <Button variant="outline" size="icon" className="bg-white/10 border-white/20 hover:bg-white/20">
+              <Mail className="h-5 w-5" />
+            </Button>
+          </div>
+          <button
+            onClick={() => scrollToSection("about")}
+            className="animate-bounce text-white/60 hover:text-white transition-colors"
+          >
+            <ChevronDown size={32} />
+          </button>
+        </div>
+      </section>
 
       {/* About Section */}
-      <About isVisible={isVisible} />
-
-      {/* Skills Section */}
-      <section id="skills" className="scroll-mt-32 py-20 px-4">
+      <section id="about" className="py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <div
-            className={`transition-all duration-1000 ${
-              isVisible.skills
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-10"
-            }`}
+            className={`transition-all duration-1000 ${isVisible.about ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+          >
+            <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+              About Me
+            </h2>
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <div className="space-y-6">
+                <p className="text-lg text-white/80 leading-relaxed">
+                  I'm a passionate front-end developer with over 3 years of experience creating stunning, user-centric
+                  web applications. I specialize in React, Next.js, and modern CSS frameworks, always staying up-to-date
+                  with the latest web technologies and best practices.
+                </p>
+                <p className="text-lg text-white/80 leading-relaxed">
+                  My journey in web development started with a curiosity about how websites work, and it has evolved
+                  into a career focused on creating seamless digital experiences that users love. I believe in writing
+                  clean, maintainable code and collaborating effectively with teams.
+                </p>
+              </div>
+              <div className="space-y-6">
+                <h3 className="text-2xl font-semibold text-blue-400 mb-6">Experience Timeline</h3>
+                {timeline.map((item, index) => (
+                  <div key={index} className="flex items-start space-x-4">
+                    <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                      <Calendar className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-sm text-blue-400 font-medium">{item.year}</div>
+                      <div className="text-white font-semibold">{item.title}</div>
+                      <div className="text-white/60">{item.company}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Skills Section */}
+      <section id="skills" className="py-20 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div
+            className={`transition-all duration-1000 ${isVisible.skills ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
           >
             <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
               Skills & Technologies
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {skills.map((skill, index) => {
-                const Icon = skill.icon;
+                const Icon = skill.icon
                 return (
                   <Card
                     key={index}
@@ -153,13 +242,11 @@ export default function Portfolio() {
                   >
                     <CardContent className="p-6 text-center">
                       <Icon className="h-12 w-12 mx-auto mb-4 text-blue-400" />
-                      <h3 className="text-white font-semibold mb-2">
-                        {skill.name}
-                      </h3>
+                      <h3 className="text-white font-semibold mb-2">{skill.name}</h3>
                       <p className="text-white/60 text-sm">{skill.category}</p>
                     </CardContent>
                   </Card>
-                );
+                )
               })}
             </div>
           </div>
@@ -167,14 +254,10 @@ export default function Portfolio() {
       </section>
 
       {/* Projects Section */}
-      <section id="projects" className="scroll-mt-32 py-20 px-4">
+      <section id="projects" className="py-20 px-4">
         <div className="max-w-6xl mx-auto">
           <div
-            className={`transition-all duration-1000 ${
-              isVisible.projects
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-10"
-            }`}
+            className={`transition-all duration-1000 ${isVisible.projects ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
           >
             <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
               Featured Projects
@@ -195,12 +278,8 @@ export default function Portfolio() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     </div>
                     <div className="p-6">
-                      <h3 className="text-xl font-semibold text-white mb-3">
-                        {project.title}
-                      </h3>
-                      <p className="text-white/70 mb-4">
-                        {project.description}
-                      </p>
+                      <h3 className="text-xl font-semibold text-white mb-3">{project.title}</h3>
+                      <p className="text-white/70 mb-4">{project.description}</p>
                       <Button
                         variant="outline"
                         className="w-full bg-gradient-to-r from-blue-500 to-purple-500 border-0 hover:from-blue-600 hover:to-purple-600"
@@ -217,16 +296,60 @@ export default function Portfolio() {
       </section>
 
       {/* Contact Section */}
-      <Contact isVisible={isVisible} />
+      <section id="contact" className="py-20 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div
+            className={`transition-all duration-1000 ${isVisible.contact ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+          >
+            <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+              Get In Touch
+            </h2>
+            <Card className="bg-white/5 backdrop-blur-md border-white/10">
+              <CardContent className="p-8">
+                <form className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-white/80 mb-2">Name</label>
+                      <Input
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20"
+                        placeholder="Your name"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-white/80 mb-2">Email</label>
+                      <Input
+                        type="email"
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20"
+                        placeholder="your.email@example.com"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-white/80 mb-2">Message</label>
+                    <Textarea
+                      className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20 min-h-[120px]"
+                      placeholder="Tell me about your project..."
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold py-3 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25"
+                  >
+                    Send Message <Send className="ml-2 h-4 w-4" />
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
 
       {/* Footer */}
       <footer className="py-8 px-4 border-t border-white/10">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-white/60">
-            © 2024 Ohaeri Ekene Janua-Ceali. All rights reserved.
-          </p>
+          <p className="text-white/60">© 2024 Ohaeri Ekene Janua-Ceali. All rights reserved.</p>
         </div>
       </footer>
     </div>
-  );
+  )
 }
