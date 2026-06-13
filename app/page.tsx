@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -19,12 +20,22 @@ import {
   Calendar,
   Send,
   ChevronDown,
+  Sun,
+  Moon,
 } from "lucide-react"
+import { useActionState } from "react"
+import { submitContactForm, type ContactFormState } from "./actions"
 
 export default function Portfolio() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState("home")
   const [isVisible, setIsVisible] = useState({})
+  const { theme, setTheme } = useTheme()
+  const [contactFormState, contactFormAction, isContactPending] = useActionState(submitContactForm, {
+    success: undefined,
+    message: "",
+    errors: {},
+  } as ContactFormState)
 
   // Smooth scroll function
   const scrollToSection = (sectionId: string) => {
@@ -70,19 +81,19 @@ export default function Portfolio() {
     {
       title: "E-Commerce Platform",
       description: "A modern e-commerce platform built with Next.js and Stripe integration.",
-      image: "/placeholder.svg?height=200&width=300",
+      image: "/images/ecommerce-project.png",
       link: "#",
     },
     {
       title: "Task Management App",
       description: "A collaborative task management application with real-time updates.",
-      image: "/placeholder.svg?height=200&width=300",
+      image: "/images/task-management-project.png",
       link: "#",
     },
     {
       title: "Portfolio Website",
       description: "A responsive portfolio website showcasing modern web development.",
-      image: "/placeholder.svg?height=200&width=300",
+      image: "/images/portfolio-project.png",
       link: "#",
     },
   ]
@@ -110,6 +121,17 @@ export default function Portfolio() {
               {section}
             </button>
           ))}
+          {/* Dark mode toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="hidden md:flex text-white/70 hover:text-white hover:bg-white/10"
+          >
+            <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>
+          </Button>
         </div>
 
         {/* Mobile menu button */}
@@ -135,6 +157,14 @@ export default function Portfolio() {
                 {section}
               </button>
             ))}
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="flex items-center w-full text-left py-2 text-white/70 hover:text-blue-400 transition-colors"
+            >
+              <Sun className="h-4 w-4 mr-2 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute h-4 w-4 ml-0 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              <span className="ml-6">Toggle theme</span>
+            </button>
           </div>
         )}
       </nav>
@@ -306,36 +336,89 @@ export default function Portfolio() {
             </h2>
             <Card className="bg-white/5 backdrop-blur-md border-white/10">
               <CardContent className="p-8">
-                <form className="space-y-6">
+                <form action={contactFormAction} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-white/80 mb-2">Name</label>
+                      <label htmlFor="name" className="block text-white/80 mb-2">
+                        Name *
+                      </label>
                       <Input
-                        className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20"
+                        id="name"
+                        name="name"
+                        required
+                        disabled={isContactPending}
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20 disabled:opacity-50"
                         placeholder="Your name"
                       />
+                      {contactFormState?.errors?.name && (
+                        <p className="text-red-400 text-sm mt-1">{contactFormState.errors.name[0]}</p>
+                      )}
                     </div>
                     <div>
-                      <label className="block text-white/80 mb-2">Email</label>
+                      <label htmlFor="email" className="block text-white/80 mb-2">
+                        Email *
+                      </label>
                       <Input
+                        id="email"
+                        name="email"
                         type="email"
-                        className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20"
+                        required
+                        disabled={isContactPending}
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20 disabled:opacity-50"
                         placeholder="your.email@example.com"
                       />
+                      {contactFormState?.errors?.email && (
+                        <p className="text-red-400 text-sm mt-1">{contactFormState.errors.email[0]}</p>
+                      )}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-white/80 mb-2">Message</label>
+                    <label htmlFor="message" className="block text-white/80 mb-2">
+                      Message *
+                    </label>
                     <Textarea
-                      className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20 min-h-[120px]"
+                      id="message"
+                      name="message"
+                      required
+                      disabled={isContactPending}
+                      className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-blue-400 focus:ring-blue-400/20 min-h-[120px] disabled:opacity-50"
                       placeholder="Tell me about your project..."
                     />
+                    {contactFormState?.errors?.message && (
+                      <p className="text-red-400 text-sm mt-1">{contactFormState.errors.message[0]}</p>
+                    )}
                   </div>
+
+                  {/* Success/Error Message */}
+                  {contactFormState?.message && (
+                    <div
+                      className={`p-4 rounded-lg border ${
+                        contactFormState.success
+                          ? "bg-green-500/10 border-green-500/20 text-green-400"
+                          : "bg-red-500/10 border-red-500/20 text-red-400"
+                      }`}
+                      role="alert"
+                      aria-live="polite"
+                    >
+                      {contactFormState.message}
+                    </div>
+                  )}
+
                   <Button
                     type="submit"
-                    className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold py-3 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25"
+                    disabled={isContactPending}
+                    className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-semibold py-3 rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Send Message <Send className="ml-2 h-4 w-4" />
+                    {isContactPending ? (
+                      <>
+                        <span className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></span>
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        Send Message <Send className="ml-2 h-4 w-4" />
+                      </>
+                    )}
                   </Button>
                 </form>
               </CardContent>
